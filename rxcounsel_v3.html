@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RxCounsel — Prescription Counseling Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#ffffff;--bg2:#f7faf7;--bg3:#eef5ee;--border:#d4e8d4;--border2:#b8d8b8;
+  --g1:#1a5c2a;--g2:#2d7a3e;--g3:#3d9950;--g4:#52b865;--g5:#e8f5e9;--g6:#c8e6c9;
+  --text:#1a2e1a;--text2:#2d4a2d;--text3:#5a7a5a;--text4:#8aaa8a;
+  --red:#c62828;--red-bg:#fff5f5;--amber:#e65100;--amber-bg:#fff8f0;
+  --blue:#1565c0;--blue-bg:#f0f4ff;--purple:#6a1b9a;--purple-bg:#f8f0ff;
+  --teal:#00695c;--teal-bg:#f0faf8;--pink:#c2185b;--pink-bg:#fdf0f5;
+  --shadow:0 2px 8px rgba(26,92,42,0.08);--shadow-md:0 4px 20px rgba(26,92,42,0.10);
+  --shadow-lg:0 8px 40px rgba(26,92,42,0.12);--r:12px;--r-sm:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;padding-bottom:60px;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1a5c2a,#2d7a3e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 0.5s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.sp-ic{width:86px;height:86px;background:rgba(255,255,255,0.15);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:42px;border:2px solid rgba(255,255,255,0.2);}
+.sp-name{font-family:'Playfair Display',serif;font-size:36px;color:#fff;letter-spacing:-0.5px;}
+.sp-name span{color:#a5d6a7;font-style:italic;}
+.sp-bar{width:70px;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden;}
+.sp-fill{height:100%;background:#fff;border-radius:2px;animation:fillBar 1.3s ease forwards;}
+@keyframes fillBar{from{width:0}to{width:100%}}
+.sp-dev{font-size:13px;color:rgba(255,255,255,0.6);font-weight:300;}
+.sp-dev strong{color:rgba(255,255,255,0.9);}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(26,92,42,0.06);}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;}
+.logo-ic{width:34px;height:34px;background:var(--g2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.logo-name{font-family:'Playfair Display',serif;font-size:19px;color:var(--g1);}
+.logo-name span{color:var(--g3);font-style:italic;}
+.logo-sub{font-size:10px;color:var(--text4);letter-spacing:0.4px;text-transform:uppercase;}
+.topbar-r{display:flex;align-items:center;gap:8px;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--g3);}
+.ver-tag{background:var(--g5);color:var(--g2);font-size:10px;font-weight:600;padding:3px 7px;border-radius:8px;border:1px solid var(--border);}
+
+/* DISCLAIMER */
+.disc{background:var(--amber-bg);border-bottom:1px solid #ffd0a0;padding:6px 18px;text-align:center;}
+.disc span{font-size:11px;color:var(--amber);font-weight:500;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2));padding:40px 20px 50px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,0.06),transparent 70%);}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;padding:4px 12px;border-radius:18px;border:1px solid rgba(255,255,255,0.2);margin-bottom:14px;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,38px);color:#fff;line-height:1.2;letter-spacing:-0.5px;margin-bottom:10px;}
+.hero-title em{color:#a5d6a7;font-style:italic;}
+.hero-sub{color:rgba(255,255,255,0.6);font-size:13px;font-weight:300;max-width:440px;margin:0 auto;line-height:1.6;}
+
+/* MAIN */
+.main{max-width:740px;margin:-22px auto 0;padding:0 16px;position:relative;z-index:10;}
+
+/* CARD */
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);border:1px solid var(--border);overflow:hidden;margin-bottom:18px;}
+.card-sec{padding:20px 24px;border-bottom:1px solid var(--border);}
+.card-sec:last-child{border-bottom:none;}
+.sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--text4);margin-bottom:11px;display:flex;align-items:center;gap:5px;}
+.sec-lbl::before{content:'';display:inline-block;width:3px;height:10px;background:var(--g3);border-radius:2px;}
+
+/* Drug rows */
+.drug-list{display:flex;flex-direction:column;gap:7px;}
+.drug-row{display:flex;gap:6px;align-items:center;animation:slideIn 0.2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.drug-num{width:24px;height:24px;background:var(--g5);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--g2);flex-shrink:0;}
+.drug-inp{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);background:var(--bg2);outline:none;transition:border-color 0.15s,box-shadow 0.15s,background 0.15s;}
+.drug-inp:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(61,153,80,0.1);background:#fff;}
+.drug-inp::placeholder{color:var(--text4);}
+.del-btn{width:28px;height:28px;background:none;border:1px solid var(--border);border-radius:5px;color:var(--text4);cursor:pointer;font-size:12px;flex-shrink:0;transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+.del-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.add-btn{display:flex;align-items:center;gap:5px;background:none;border:1.5px dashed var(--border);border-radius:var(--r-sm);padding:7px 12px;color:var(--text3);font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:5px;transition:all 0.15s;width:100%;}
+.add-btn:hover{border-color:var(--g3);color:var(--g2);}
+
+/* Chips */
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;}
+.chip{padding:8px 9px;border:1.5px solid var(--border);border-radius:var(--r-sm);text-align:center;cursor:pointer;transition:all 0.15s;background:var(--bg2);}
+.chip:hover,.chip.on{border-color:var(--g2);background:var(--g5);}
+.chip-ic{font-size:17px;display:block;margin-bottom:2px;}
+.chip-tx{font-size:11px;font-weight:500;color:var(--text2);}
+
+/* Lang */
+.lang-row{display:flex;gap:6px;}
+.lang-btn{flex:1;padding:8px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--bg2);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.15s;text-align:center;}
+.lang-btn.on{border-color:var(--g2);background:var(--g5);color:var(--g1);}
+
+/* Gen btn */
+.gen-wrap{padding:16px 24px 22px;}
+.gen-btn{width:100%;background:var(--g1);color:#fff;border:none;border-radius:var(--r);padding:13px;font-family:'Playfair Display',serif;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.gen-btn:hover{background:var(--g2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,92,42,0.25);}
+.gen-btn:active{transform:translateY(0);}
+.gen-btn:disabled{background:var(--bg3);color:var(--text4);cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* LOADING */
+#loadWrap{display:none;max-width:740px;margin:18px auto 0;padding:0 16px;}
+.load-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:32px 22px;text-align:center;}
+.load-ring{width:50px;height:50px;margin:0 auto 16px;position:relative;}
+.load-ring::before,.load-ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--g3);}
+.load-ring::before{animation:r1 1.3s ease-out infinite;}
+.load-ring::after{animation:r1 1.3s ease-out 0.35s infinite;}
+.load-inner{position:absolute;inset:12px;background:var(--g3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+@keyframes r1{0%{transform:scale(1);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.load-title{font-weight:600;font-size:15px;color:var(--text);margin-bottom:3px;}
+.load-sub{font-size:12px;color:var(--text4);}
+.load-steps{display:flex;justify-content:center;gap:18px;margin-top:14px;flex-wrap:wrap;}
+.lstep{font-size:11px;color:var(--text4);display:flex;align-items:center;gap:4px;}
+.lstep.done{color:var(--g2);}
+.lstep.act{color:var(--g2);}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.lstep.done .sdot,.lstep.act .sdot{background:var(--g3);}
+.lstep.act .sdot{animation:blink 0.7s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ERROR */
+#errWrap{display:none;max-width:740px;margin:18px auto 0;padding:0 16px;}
+.err-box{background:var(--red-bg);border:1px solid #ffcdd2;border-radius:var(--r);padding:16px 20px;display:flex;gap:10px;}
+.err-ic{font-size:18px;flex-shrink:0;}
+.err-title{font-weight:600;color:var(--red);margin-bottom:2px;font-size:13px;}
+.err-msg{font-size:12px;color:#b71c1c;}
+.err-retry{margin-top:8px;background:var(--red);color:#fff;border:none;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* RESULT */
+#resultWrap{display:none;max-width:740px;margin:18px auto 0;padding:0 16px;}
+.res-head{background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:14px 14px 0 0;padding:18px 24px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.res-title{font-family:'Playfair Display',serif;font-size:18px;color:#fff;}
+.res-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.res-tag{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;}
+
+/* Action bar */
+.act-bar{background:var(--bg3);border:1px solid var(--border);border-top:none;padding:9px 24px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.act-btn{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.15s;}
+.act-btn:hover{border-color:var(--g3);color:var(--g1);}
+.act-btn.amber{border-color:#ffcc80;color:var(--amber);}
+.act-btn.blue{border-color:#90caf9;color:var(--blue);}
+.act-btn.purple{border-color:#ce93d8;color:var(--purple);}
+.act-btn.teal{border-color:#80cbc4;color:var(--teal);}
+.act-btn.pink{border-color:#f48fb1;color:var(--pink);}
+.fc-badge-btn{position:relative;}
+
+/* Drug counsel cards */
+.drug-cards{background:#fff;border:1px solid var(--border);border-top:none;padding:20px 24px;display:flex;flex-direction:column;gap:16px;}
+.warn-box{border-radius:9px;padding:11px 14px;display:flex;gap:9px;align-items:flex-start;}
+.warn-box.amber{background:var(--amber-bg);border:1px solid #ffcc80;}
+.warn-box.blue{background:var(--blue-bg);border:1px solid #90caf9;}
+.warn-ic{font-size:16px;flex-shrink:0;}
+.warn-tx{font-size:12px;line-height:1.5;}
+.warn-tx strong{display:block;margin-bottom:1px;font-weight:600;}
+.dcc{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.dcc-head{background:var(--bg3);padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.dcc-name{font-weight:700;font-size:14px;color:var(--text);}
+.dcc-cls{font-size:11px;color:var(--text3);margin-top:1px;}
+.dcc-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;flex-shrink:0;margin-left:7px;}
+.badge-rx{background:var(--blue-bg);color:var(--blue);}
+.badge-otc{background:var(--g5);color:var(--g2);}
+.dcc-body{padding:12px 14px;display:flex;flex-direction:column;gap:9px;}
+.c-row{display:flex;gap:9px;align-items:flex-start;}
+.c-ic{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px;}
+.ic-g{background:var(--g5);}
+.ic-a{background:var(--amber-bg);}
+.ic-r{background:var(--red-bg);}
+.ic-b{background:var(--blue-bg);}
+.ic-p{background:var(--purple-bg);}
+.ic-t{background:var(--teal-bg);}
+.c-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--text4);margin-bottom:1px;}
+.c-val{font-size:13px;color:var(--text2);line-height:1.5;}
+
+/* Script + footer */
+.script-sec{background:#fff;border:1px solid var(--border);border-top:none;padding:20px 24px;}
+.script-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.script-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;font-size:13px;color:var(--text2);line-height:1.8;white-space:pre-wrap;font-style:italic;position:relative;}
+.script-box::before{content:'"';font-family:'Playfair Display',serif;font-size:40px;color:var(--border);position:absolute;top:-5px;left:8px;line-height:1;}
+.disc-box{background:var(--amber-bg);border:1px solid #ffcc80;border-radius:7px;padding:9px 12px;margin-top:12px;font-size:11px;color:var(--amber);text-align:center;}
+.new-rx-btn{background:var(--g1);color:#fff;border:none;border-radius:7px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-top:12px;display:block;margin-left:auto;}
+.res-foot{background:#fff;border:1px solid var(--border);border-top:1px solid var(--border);border-radius:0 0 14px 14px;padding:10px 24px;text-align:center;}
+.res-foot-note{font-size:10px;color:var(--text4);}
+
+/* FEATURE MODAL */
+.feat-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:600;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(3px);}
+.feat-ov.open{display:flex;}
+.feat-panel{background:#fff;border-radius:14px;max-width:660px;width:100%;margin:auto;overflow:hidden;box-shadow:var(--shadow-lg);}
+.feat-head{background:linear-gradient(135deg,var(--g1),var(--g2));padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.feat-head-title{font-family:'Playfair Display',serif;font-size:16px;color:#fff;}
+.feat-head-btns{display:flex;gap:6px;}
+.feat-copy{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.feat-close{background:rgba(255,255,255,0.1);border:none;color:#fff;width:26px;height:26px;border-radius:5px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.feat-loading{padding:28px;text-align:center;color:var(--text3);font-size:13px;}
+.feat-spin{width:30px;height:30px;border:2.5px solid var(--border);border-top-color:var(--g3);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 10px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.feat-content{padding:20px;font-size:13px;color:var(--text2);line-height:1.8;white-space:pre-wrap;}
+.feat-disc{background:var(--amber-bg);padding:9px 20px;font-size:10px;color:var(--amber);text-align:center;border-top:1px solid #ffe0b2;}
+
+/* FLASHCARD */
+.fc-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;padding:14px;overflow-y:auto;backdrop-filter:blur(3px);}
+.fc-ov.open{display:block;}
+.fc-panel{background:var(--bg2);border-radius:16px;max-width:680px;margin:0 auto;overflow:hidden;box-shadow:var(--shadow-lg);}
+.fc-head{background:linear-gradient(135deg,var(--g1),var(--g2));padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.fc-head-title{font-family:'Playfair Display',serif;font-size:18px;color:#fff;}
+.fc-head-sub{font-size:10px;color:rgba(255,255,255,0.55);margin-top:1px;}
+.fc-close-btn{background:rgba(255,255,255,0.1);border:none;color:#fff;width:28px;height:28px;border-radius:6px;font-size:14px;cursor:pointer;}
+.fc-toolbar{background:#fff;border-bottom:1px solid var(--border);padding:9px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.fc-tbtn{padding:5px 11px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;border:1px solid var(--border);background:var(--bg2);color:var(--text2);transition:all 0.15s;}
+.fc-tbtn:hover{border-color:var(--g3);color:var(--g1);}
+.fc-tbtn.red:hover{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.fc-count{margin-left:auto;font-size:11px;color:var(--text4);}
+.fc-empty{padding:44px 18px;text-align:center;color:var(--text4);}
+.fc-empty-ic{font-size:40px;margin-bottom:8px;}
+.fc-grid{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
+.fc-wrap{perspective:1000px;height:195px;cursor:pointer;}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);border-radius:var(--r);}
+.fc-card.flip{transform:rotateY(180deg);}
+.fc-front,.fc-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;border:1px solid var(--border);}
+.fc-front{background:#fff;justify-content:space-between;}
+.fc-back{background:linear-gradient(135deg,var(--g1),var(--g2));transform:rotateY(180deg);overflow-y:auto;}
+.fc-fname{font-family:'Playfair Display',serif;font-size:17px;color:var(--text);}
+.fc-fcls{font-size:11px;color:var(--text4);margin-top:2px;}
+.fc-ftag{background:var(--g5);color:var(--g2);font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;flex-shrink:0;margin-left:5px;}
+.fc-fbottom{display:flex;align-items:center;justify-content:space-between;}
+.fc-hint{font-size:10px;color:var(--text4);}
+.fc-del{background:none;border:none;color:var(--text4);cursor:pointer;font-size:12px;padding:2px;transition:color 0.15s;}
+.fc-del:hover{color:var(--red);}
+.fc-bk-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:rgba(255,255,255,0.45);margin-bottom:7px;}
+.fc-bk-item{margin-bottom:6px;}
+.fc-bk-lbl{font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:1px;}
+.fc-bk-val{font-size:11px;color:rgba(255,255,255,0.9);line-height:1.4;}
+.fc-study-wrap{display:none;padding:18px;}
+.fc-s-prog{text-align:center;font-size:11px;color:var(--text4);margin-bottom:7px;}
+.fc-prog-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden;}
+.fc-prog-fill{height:100%;background:var(--g3);border-radius:2px;transition:width 0.3s;}
+.fc-s-card{perspective:1000px;height:240px;cursor:pointer;margin-bottom:12px;}
+.fc-snav{display:flex;gap:7px;justify-content:center;}
+.fc-sn-btn{padding:8px 18px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;border:1px solid var(--border);background:#fff;color:var(--text);transition:all 0.15s;}
+.fc-sn-btn.pri{background:var(--g1);color:#fff;border-color:var(--g1);}
+.fc-back-s{text-align:center;margin-top:9px;}
+.fc-back-s button{background:none;border:none;color:var(--text4);font-size:11px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.fc-foot{background:#fff;border-top:1px solid var(--border);padding:9px 18px;text-align:center;font-size:11px;color:var(--text4);}
+
+/* ACCESS CODE MODAL */
+.code-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:700;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);}
+.code-ov.open{display:flex;}
+.code-modal{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px;box-shadow:var(--shadow-lg);}
+.code-icon{font-size:36px;text-align:center;margin-bottom:12px;}
+.code-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);text-align:center;margin-bottom:6px;}
+.code-sub{font-size:12px;color:var(--text4);text-align:center;margin-bottom:20px;line-height:1.5;}
+
+/* Tabs in access modal */
+.acc-tabs{display:flex;gap:6px;margin-bottom:18px;}
+.acc-tab{flex:1;padding:9px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--bg2);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all 0.15s;text-align:center;}
+.acc-tab.on{border-color:var(--g2);background:var(--g5);color:var(--g1);}
+
+/* Own key section */
+.own-key-sec{display:none;}
+.own-key-sec.show{display:block;}
+.code-steps{background:var(--bg2);border-radius:7px;padding:11px 13px;margin-bottom:13px;}
+.code-step{font-size:12px;color:var(--text2);padding:2px 0;display:flex;gap:6px;}
+.code-snum{color:var(--g2);font-weight:700;flex-shrink:0;}
+.code-inp{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:7px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.15s;margin-bottom:6px;color:var(--text);background:var(--bg2);}
+.code-inp:focus{border-color:var(--g3);background:#fff;}
+.code-note{font-size:10px;color:var(--text4);margin-bottom:13px;}
+
+/* Access code section */
+.acc-code-sec{display:none;}
+.acc-code-sec.show{display:block;}
+.pin-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:16px;}
+.pin-inp{width:56px;height:64px;border:2px solid var(--border);border-radius:10px;text-align:center;font-size:26px;font-weight:700;color:var(--g1);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color 0.15s,box-shadow 0.15s;background:var(--bg2);}
+.pin-inp:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(61,153,80,0.1);background:#fff;}
+.code-err{color:var(--red);font-size:12px;text-align:center;margin-bottom:10px;display:none;}
+
+.code-save{width:100%;background:var(--g1);color:#fff;border:none;border-radius:7px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:background 0.15s;}
+.code-save:hover{background:var(--g2);}
+.code-cancel{width:100%;background:none;border:none;color:var(--text4);font-size:12px;padding:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-top:2px;}
+.code-link{color:var(--g2);font-weight:600;}
+
+/* ADMIN MODAL */
+.adm-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:800;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);overflow-y:auto;}
+.adm-ov.open{display:flex;}
+.adm-modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:24px;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto;}
+.adm-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.adm-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);}
+.adm-close{background:none;border:none;font-size:17px;cursor:pointer;color:var(--text4);}
+.adm-tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;}
+.adm-tab{background:none;border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--text3);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.15s;}
+.adm-tab.on{background:var(--g1);color:#fff;border-color:var(--g1);}
+
+/* Admin stats grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.stat-box{border-radius:9px;padding:13px;text-align:center;}
+.stat-box.g{background:var(--g5);border:1px solid var(--border);}
+.stat-box.b{background:var(--blue-bg);border:1px solid #90caf9;}
+.stat-box.a{background:var(--amber-bg);border:1px solid #ffcc80;}
+.stat-box.p{background:var(--purple-bg);border:1px solid #ce93d8;}
+.stat-box.t{background:var(--teal-bg);border:1px solid #80cbc4;}
+.stat-box.r{background:var(--red-bg);border:1px solid #ffcdd2;}
+.stat-num{font-size:24px;font-weight:700;}
+.stat-num.g{color:var(--g2);}
+.stat-num.b{color:var(--blue);}
+.stat-num.a{color:var(--amber);}
+.stat-num.p{color:var(--purple);}
+.stat-num.t{color:var(--teal);}
+.stat-lbl{font-size:10px;color:var(--text4);margin-top:1px;}
+
+/* Drug analytics */
+.drug-analytics{background:var(--bg2);border-radius:9px;padding:14px;margin-bottom:12px;}
+.da-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;}
+.da-list{display:flex;flex-direction:column;gap:7px;}
+.da-item{display:flex;align-items:center;gap:8px;}
+.da-rank{font-size:10px;font-weight:700;color:var(--text4);width:16px;}
+.da-drug{font-size:12px;font-weight:600;color:var(--text);flex:1;}
+.da-bar-wrap{width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.da-bar{height:100%;background:var(--g3);border-radius:3px;}
+.da-count{font-size:11px;color:var(--text4);min-width:28px;text-align:right;}
+.da-empty{font-size:12px;color:var(--text4);text-align:center;padding:10px 0;}
+
+/* Lang/patient analytics */
+.analytics-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.analytics-box{background:var(--bg2);border-radius:8px;padding:12px;}
+.ab-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px;}
+.ab-item{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text2);padding:2px 0;}
+.ab-count{color:var(--text4);}
+
+/* Code management */
+.code-mgmt{margin-bottom:12px;}
+.adm-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text4);margin-bottom:6px;}
+.adm-inp{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;margin-bottom:5px;color:var(--text);background:var(--bg2);}
+.adm-inp:focus{border-color:var(--g3);background:#fff;}
+.adm-row{display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;}
+.adm-btn{background:var(--g1);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;}
+.adm-btn.red{background:var(--red);}
+.adm-btn.amber{background:var(--amber);}
+.adm-btn.outline{background:none;border:1px solid var(--border);color:var(--text2);}
+.adm-note{background:var(--bg2);border-radius:7px;padding:11px;font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6;}
+.conn-status{border-radius:6px;padding:8px 11px;font-size:12px;margin-top:7px;display:none;}
+.current-code-display{background:var(--g5);border:1px solid var(--border);border-radius:7px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.ccd-label{font-size:11px;color:var(--text3);}
+.ccd-code{font-size:20px;font-weight:700;color:var(--g1);letter-spacing:4px;font-family:'Plus Jakarta Sans',sans-serif;}
+.adm-logout{background:var(--red-bg);color:var(--red);border:1px solid #ffcdd2;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-top:10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--text);color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity 0.2s,transform 0.2s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* PRINT */
+@media print{
+  #splash,.topbar,.disc,.hero,.main .card,.act-bar,.res-foot,
+  #loadWrap,#errWrap,.fc-ov,.adm-ov,.code-ov,.feat-ov,.toast{display:none!important;}
+  #resultWrap{display:block!important;margin:0;padding:0;}
+  .res-head{background:#1a5c2a!important;-webkit-print-color-adjust:exact;border-radius:0;}
+  body{background:#fff;padding:0;}
+}
+
+@media(max-width:560px){
+  .card-sec,.drug-cards,.script-sec,.act-bar,.res-head{padding-left:14px;padding-right:14px;}
+  .chip-grid{grid-template-columns:repeat(3,1fr);}
+  .analytics-row{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-ic">💊</div>
+  <div class="sp-name">Rx<span>Counsel</span></div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+  <div class="sp-dev">Developed by <strong>Divyanshu</strong></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo" onclick="logoTap()">
+    <div class="logo-ic">💊</div>
+    <div>
+      <div class="logo-name">Rx<span>Counsel</span></div>
+      <div class="logo-sub">Prescription Counseling</div>
+    </div>
+  </div>
+  <div class="topbar-r">
+    <div class="ver-tag">v3.0</div>
+    <div class="online-dot" id="onlineDot"></div>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disc">
+  <span>⚠️ <strong>Educational use only</strong> · Not medical advice · AI may make mistakes · Verify with BNF / CIMS</span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-pill">💊 For Pharmacy Students &amp; Pharmacists</div>
+  <div class="hero-title">Counsel patients<br><em>confidently &amp; correctly</em></div>
+  <div class="hero-sub">Enter any prescription drug — brand or generic. Get complete counseling guide in Hindi, English or Hinglish instantly.</div>
+</div>
+
+<!-- MAIN FORM -->
+<div class="main">
+  <div class="card">
+
+    <div class="card-sec">
+      <div class="sec-lbl">Drugs in Prescription</div>
+      <div class="drug-list" id="drugList">
+        <div class="drug-row">
+          <div class="drug-num">1</div>
+          <input class="drug-inp" type="text" placeholder="e.g. Metformin 500mg or Glycomet 500" />
+          <button class="del-btn" onclick="removeDrug(this)">✕</button>
+        </div>
+        <div class="drug-row">
+          <div class="drug-num">2</div>
+          <input class="drug-inp" type="text" placeholder="e.g. Atorvastatin 10mg or Atorva 10" />
+          <button class="del-btn" onclick="removeDrug(this)">✕</button>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addDrug()">＋ Add another drug</button>
+    </div>
+
+    <div class="card-sec">
+      <div class="sec-lbl">Patient Type</div>
+      <div class="chip-grid" id="patientGrid">
+        <div class="chip on" data-type="General Adult" onclick="pickPatient(this)"><span class="chip-ic">🧑</span><span class="chip-tx">General Adult</span></div>
+        <div class="chip" data-type="Elderly (60+)" onclick="pickPatient(this)"><span class="chip-ic">👴</span><span class="chip-tx">Elderly 60+</span></div>
+        <div class="chip" data-type="Child (2-12 yrs)" onclick="pickPatient(this)"><span class="chip-ic">👶</span><span class="chip-tx">Child</span></div>
+        <div class="chip" data-type="Pregnant Woman" onclick="pickPatient(this)"><span class="chip-ic">🤰</span><span class="chip-tx">Pregnant</span></div>
+        <div class="chip" data-type="Diabetic Patient" onclick="pickPatient(this)"><span class="chip-ic">🩺</span><span class="chip-tx">Diabetic</span></div>
+        <div class="chip" data-type="Kidney Disease Patient" onclick="pickPatient(this)"><span class="chip-ic">🫘</span><span class="chip-tx">Kidney Disease</span></div>
+      </div>
+    </div>
+
+    <div class="card-sec">
+      <div class="sec-lbl">Counseling Language</div>
+      <div class="lang-row">
+        <button class="lang-btn on" data-lang="English" onclick="pickLang(this)">🇬🇧 English</button>
+        <button class="lang-btn" data-lang="Hindi" onclick="pickLang(this)">🇮🇳 Hindi</button>
+        <button class="lang-btn" data-lang="Hinglish" onclick="pickLang(this)">🤝 Hinglish</button>
+      </div>
+    </div>
+
+    <div class="gen-wrap">
+      <button class="gen-btn" id="genBtn" onclick="generate()">✨ Generate Counseling Guide</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loadWrap">
+  <div class="load-card">
+    <div class="load-ring"><div class="load-inner">💊</div></div>
+    <div class="load-title">Preparing Counseling Guide</div>
+    <div class="load-sub" id="loadSub">Analyzing prescription...</div>
+    <div class="load-steps">
+      <div class="lstep" id="ls1"><div class="sdot"></div>Analyzing</div>
+      <div class="lstep" id="ls2"><div class="sdot"></div>Interactions</div>
+      <div class="lstep" id="ls3"><div class="sdot"></div>Writing script</div>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR -->
+<div id="errWrap">
+  <div class="err-box">
+    <div class="err-ic">⚠️</div>
+    <div>
+      <div class="err-title">Could not generate guide</div>
+      <div class="err-msg" id="errMsg">Please try again.</div>
+      <button class="err-retry" onclick="generate()">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultWrap">
+  <div class="res-head">
+    <div><div class="res-title" id="resTitle">Counseling Guide</div></div>
+    <div class="res-tags" id="resTags"></div>
+  </div>
+  <div class="act-bar" id="actBar">
+    <button class="act-btn amber fc-badge-btn" onclick="openFC()">🃏 Saved Cards <span id="fcBadge" style="background:var(--g3);color:#fff;border-radius:8px;padding:1px 5px;font-size:9px;margin-left:2px;">0</span></button>
+    <button class="act-btn" onclick="doPrint()">🖨️ Print</button>
+    <button class="act-btn" onclick="doCopy()">📋 Copy</button>
+    <button class="act-btn" onclick="doShare()">🔗 Share</button>
+    <button class="act-btn amber" onclick="saveCard()">🃏 Save Card</button>
+    <button class="act-btn teal" onclick="doPrescriptionLogic()">💊 Why This Drug?</button>
+    <button class="act-btn pink" onclick="doInteractionLearn()">⚡ Interaction Science</button>
+    <button class="act-btn purple" onclick="doHindiScript()">🇮🇳 Hindi Script</button>
+  </div>
+  <div class="drug-cards" id="drugCards"></div>
+  <div class="script-sec">
+    <div class="script-title"><span>🗣️</span> Counseling Script</div>
+    <div class="script-box" id="scriptBox"></div>
+    <div class="disc-box">⚠️ Educational only · Not medical advice · AI may make mistakes · Verify BNF/CIMS · Developed by Divyanshu</div>
+    <button class="new-rx-btn" onclick="goBack()">← New Prescription</button>
+  </div>
+  <div class="res-foot"><div class="res-foot-note">RxCounsel v3.0 · Developed by Divyanshu · Educational use only</div></div>
+</div>
+
+<!-- FEATURE MODAL -->
+<div class="feat-ov" id="featOv">
+  <div class="feat-panel">
+    <div class="feat-head">
+      <div class="feat-head-title" id="featTitle">Feature</div>
+      <div class="feat-head-btns">
+        <button class="feat-copy" onclick="copyFeat()">📋 Copy</button>
+        <button class="feat-close" onclick="closeFeat()">✕</button>
+      </div>
+    </div>
+    <div id="featBody"><div class="feat-loading"><div class="feat-spin"></div>Generating...</div></div>
+    <div class="feat-disc">⚠️ Educational purpose only · Not medical advice · AI may make mistakes</div>
+  </div>
+</div>
+
+<!-- FLASHCARD PANEL -->
+<div class="fc-ov" id="fcOv">
+  <div class="fc-panel">
+    <div class="fc-head">
+      <div><div class="fc-head-title">🃏 My Flashcards</div><div class="fc-head-sub" id="fcSub">Tap any card to flip</div></div>
+      <button class="fc-close-btn" onclick="closeFC()">✕</button>
+    </div>
+    <div class="fc-toolbar" id="fcToolbar">
+      <button class="fc-tbtn" onclick="startStudy()">▶ Study Mode</button>
+      <button class="fc-tbtn red" onclick="clearAllFC()">🗑 Clear All</button>
+      <div class="fc-count"><span id="fcTotal">0</span> cards</div>
+    </div>
+    <div class="fc-empty" id="fcEmpty"><div class="fc-empty-ic">🃏</div><div>No cards yet. Generate a drug and tap "Save Card"</div></div>
+    <div class="fc-grid" id="fcGrid"></div>
+    <div class="fc-study-wrap" id="fcStudy">
+      <div class="fc-s-prog" id="sProg">Card 1 of 1</div>
+      <div class="fc-prog-bar"><div class="fc-prog-fill" id="sFill" style="width:0%"></div></div>
+      <div class="fc-s-card">
+        <div class="fc-card" id="sCard">
+          <div class="fc-front"><div><div class="fc-fname" id="sName">—</div><div class="fc-fcls" id="sCls">—</div></div><div class="fc-hint">👆 Tap to flip</div></div>
+          <div class="fc-back"><div class="fc-bk-title">Counseling Points</div><div id="sBkContent"></div></div>
+        </div>
+      </div>
+      <div class="fc-snav">
+        <button class="fc-sn-btn" onclick="prevCard()">← Prev</button>
+        <button class="fc-sn-btn" onclick="flipStudy()">↻ Flip</button>
+        <button class="fc-sn-btn pri" onclick="nextCard()">Next →</button>
+      </div>
+      <div class="fc-back-s"><button onclick="exitStudy()">← Back to all cards</button></div>
+    </div>
+    <div class="fc-foot">Developed by <strong>Divyanshu</strong> · RxCounsel v3.0</div>
+  </div>
+</div>
+
+<!-- ACCESS CODE MODAL -->
+<div class="code-ov" id="codeOv">
+  <div class="code-modal">
+    <div class="code-icon">🔐</div>
+    <div class="code-title">Access RxCounsel</div>
+    <div class="code-sub">Choose how you want to use the app</div>
+
+    <div class="acc-tabs">
+      <button class="acc-tab on" id="accTab1" onclick="switchAccTab(1)">🔑 Own API Key</button>
+      <button class="acc-tab" id="accTab2" onclick="switchAccTab(2)">🎟️ Access Code</button>
+    </div>
+
+    <!-- Own key section -->
+    <div class="own-key-sec show" id="ownKeySec">
+      <div class="code-steps">
+        <div class="code-step"><span class="code-snum">1.</span>Go to <a href="https://console.groq.com" target="_blank" class="code-link">console.groq.com</a></div>
+        <div class="code-step"><span class="code-snum">2.</span>Sign up free → API Keys → Create Key</div>
+        <div class="code-step"><span class="code-snum">3.</span>Copy key starting with gsk_</div>
+      </div>
+      <input type="password" id="keyInp" class="code-inp" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" onkeydown="if(event.key==='Enter')saveOwnKey()" />
+      <div class="code-note">🔒 Saved only on your device. Free: 1,000 cards/day.</div>
+      <button class="code-save" onclick="saveOwnKey()">Save &amp; Start Using</button>
+    </div>
+
+    <!-- Access code section -->
+    <div class="acc-code-sec" id="accCodeSec">
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-bottom:14px;">Enter the 4-digit code from Divyanshu</div>
+      <div class="pin-wrap">
+        <input class="pin-inp" type="number" maxlength="1" id="p1" oninput="pinMove(this,'p2')" onkeydown="pinBack(event,this,null,'p1')" />
+        <input class="pin-inp" type="number" maxlength="1" id="p2" oninput="pinMove(this,'p3')" onkeydown="pinBack(event,this,'p1','p3')" />
+        <input class="pin-inp" type="number" maxlength="1" id="p3" oninput="pinMove(this,'p4')" onkeydown="pinBack(event,this,'p2','p4')" />
+        <input class="pin-inp" type="number" maxlength="1" id="p4" oninput="pinMove(this,null)" onkeydown="pinBack(event,this,'p3',null)" />
+      </div>
+      <div class="code-err" id="codeErr">Wrong code. Please try again.</div>
+      <button class="code-save" onclick="verifyCode()">Verify Code</button>
+    </div>
+
+    <button class="code-cancel" onclick="closeCodeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="adm-ov" id="admLoginOv">
+  <div class="adm-modal" style="max-width:340px;">
+    <div class="adm-header">
+      <div class="adm-title">🔐 Admin Login</div>
+      <button class="adm-close" onclick="closeAdmLogin()">✕</button>
+    </div>
+    <input type="text" id="admU" class="adm-inp" placeholder="Username" onkeydown="if(event.key==='Enter')document.getElementById('admP').focus()" />
+    <input type="password" id="admP" class="adm-inp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" />
+    <div id="loginErr" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none;">Wrong credentials</div>
+    <button class="adm-btn" style="width:100%;padding:11px;" onclick="doLogin()">Login</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="adm-ov" id="admPanelOv">
+  <div class="adm-modal">
+    <div class="adm-header">
+      <div>
+        <div class="adm-title">⚙️ Admin Panel</div>
+        <div style="font-size:11px;color:var(--text4);margin-top:1px;">RxCounsel v3.0 · Divyanshu</div>
+      </div>
+      <button class="adm-close" onclick="closeAdmPanel()">✕</button>
+    </div>
+    <div class="adm-tabs">
+      <button class="adm-tab on" id="at1" onclick="admTab(1)">📊 Analytics</button>
+      <button class="adm-tab" id="at2" onclick="admTab(2)">💊 Drug Stats</button>
+      <button class="adm-tab" id="at3" onclick="admTab(3)">🎟️ Access Code</button>
+      <button class="adm-tab" id="at4" onclick="admTab(4)">⚙️ Settings</button>
+      <button class="adm-tab" id="at5" onclick="admTab(5)">🔑 Credentials</button>
+      <button class="adm-tab" id="at6" onclick="admTab(6)">ℹ️ About</button>
+    </div>
+
+    <!-- Tab 1: Analytics -->
+    <div id="ac1">
+      <div class="stat-grid">
+        <div class="stat-box g"><div class="stat-num g" id="stTotal">0</div><div class="stat-lbl">Total Cards</div></div>
+        <div class="stat-box b"><div class="stat-num b" id="stToday">0</div><div class="stat-lbl">Cards Today</div></div>
+        <div class="stat-box a"><div class="stat-num a" id="stCode">0</div><div class="stat-lbl">Via Access Code</div></div>
+        <div class="stat-box p"><div class="stat-num p" id="stOwn">0</div><div class="stat-lbl">Via Own Key</div></div>
+      </div>
+      <div class="analytics-row">
+        <div class="analytics-box">
+          <div class="ab-title">🌐 By Language</div>
+          <div id="langStats"><div class="da-empty">No data yet</div></div>
+        </div>
+        <div class="analytics-box">
+          <div class="ab-title">👤 By Patient Type</div>
+          <div id="patStats"><div class="da-empty">No data yet</div></div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <button class="adm-btn outline" onclick="resetStats()">Reset All Stats</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Drug Stats -->
+    <div id="ac2" style="display:none;">
+      <div class="drug-analytics">
+        <div class="da-title">🔥 Most Searched Drugs</div>
+        <div class="da-list" id="drugStatsList"><div class="da-empty">No searches yet</div></div>
+      </div>
+      <div class="drug-analytics">
+        <div class="da-title">📅 Recent Searches</div>
+        <div class="da-list" id="recentDrugsList"><div class="da-empty">No searches yet</div></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Access Code -->
+    <div id="ac3" style="display:none;">
+      <div class="adm-lbl">Current Access Code</div>
+      <div class="current-code-display">
+        <div class="ccd-label">Active 4-digit code</div>
+        <div class="ccd-code" id="currentCodeDisplay">—</div>
+      </div>
+      <div class="adm-lbl">Set New Code</div>
+      <div class="adm-row" style="margin-bottom:12px;">
+        <input type="number" id="newCodeInp" class="adm-inp" placeholder="Enter 4-digit code e.g. 2025" style="margin-bottom:0;" />
+        <button class="adm-btn" onclick="saveAccessCode()">Save Code</button>
+        <button class="adm-btn amber" onclick="genRandomCode()">Random</button>
+      </div>
+      <div class="adm-lbl">Daily Limit Per User (via code)</div>
+      <div class="adm-row" style="margin-bottom:12px;">
+        <input type="number" id="limitInp" class="adm-inp" placeholder="75" style="margin-bottom:0;" />
+        <button class="adm-btn" onclick="saveLimit()">Save Limit</button>
+      </div>
+      <div class="adm-note">
+        🎟️ Share this 4-digit code with trusted users.<br>
+        They enter it in app → uses your backend API.<br>
+        Change code anytime to revoke access.<br>
+        Current limit: <strong id="currentLimitDisplay">75</strong> cards/user/day.
+      </div>
+    </div>
+
+    <!-- Tab 4: Settings -->
+    <div id="ac4" style="display:none;">
+      <div class="adm-lbl">🌐 Backend Server URL (Koyeb)</div>
+      <input type="text" id="admSrv" class="adm-inp" placeholder="https://your-app.koyeb.app" />
+      <div style="font-size:11px;color:var(--text4);margin-bottom:9px;">If blank, users use their own Groq key</div>
+      <div class="adm-row" style="margin-bottom:12px;">
+        <button class="adm-btn" onclick="saveSrv()">Save URL</button>
+        <button class="adm-btn outline" onclick="testSrv()">Test Connection</button>
+      </div>
+      <div class="conn-status" id="connStatus"></div>
+      <div class="adm-note">🔒 API key hidden on server. Users never see it.</div>
+    </div>
+
+    <!-- Tab 5: Credentials -->
+    <div id="ac5" style="display:none;">
+      <div class="adm-note" style="margin-bottom:14px;">
+        🔐 <strong>Security Protected:</strong> Changing admin username or password requires a separate 4-digit security passcode. Set your security passcode first.
+      </div>
+
+      <!-- Set Security Passcode -->
+      <div style="background:var(--g5);border:1px solid var(--border);border-radius:9px;padding:14px;margin-bottom:14px;">
+        <div class="adm-lbl">🔢 Security Passcode (for credential changes)</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Set a 4-digit passcode to protect credential changes</div>
+        <div style="display:flex;gap:7px;margin-bottom:5px;">
+          <input type="number" id="secCodeInp" class="adm-inp" placeholder="Enter 4-digit passcode" style="margin-bottom:0;" />
+          <button class="adm-btn" onclick="saveSecCode()">Set Passcode</button>
+        </div>
+        <div style="font-size:10px;color:var(--text4);">Current: <span id="secCodeStatus" style="font-weight:700;color:var(--g2);">Not set</span></div>
+      </div>
+
+      <!-- Change Username -->
+      <div style="background:var(--blue-bg);border:1px solid #90caf9;border-radius:9px;padding:14px;margin-bottom:14px;">
+        <div class="adm-lbl" style="color:var(--blue);">👤 Change Admin Username</div>
+        <input type="text" id="newUsernameInp" class="adm-inp" placeholder="New username" />
+        <input type="number" id="secCode4Username" class="adm-inp" placeholder="4-digit security passcode" />
+        <button class="adm-btn" style="background:var(--blue);" onclick="changeUsername()">Change Username</button>
+      </div>
+
+      <!-- Change Password -->
+      <div style="background:var(--purple-bg);border:1px solid #ce93d8;border-radius:9px;padding:14px;margin-bottom:14px;">
+        <div class="adm-lbl" style="color:var(--purple);">🔒 Change Admin Password</div>
+        <input type="password" id="newPassInp" class="adm-inp" placeholder="New password" />
+        <input type="password" id="confirmPassInp" class="adm-inp" placeholder="Confirm new password" />
+        <input type="number" id="secCode4Pass" class="adm-inp" placeholder="4-digit security passcode" />
+        <button class="adm-btn" style="background:var(--purple);" onclick="changePassword()">Change Password</button>
+      </div>
+
+      <!-- Current credentials display -->
+      <div class="adm-note">
+        Current Username: <strong id="currentUsernameDisplay">divyanshu</strong><br>
+        Password: <strong>••••••••</strong> (hidden for security)
+      </div>
+    </div>
+
+    <!-- Tab 6: About -->
+    <div id="ac6" style="display:none;">
+      <div class="adm-note" style="line-height:2;">
+        <strong>RxCounsel v3.0</strong><br>
+        Developer: Divyanshu<br>
+        Features: Counseling · Why This Drug · Interaction Science · Hindi Script · Flashcards · Access Code System · Admin Analytics<br>
+        Admin: Logo tap 5× · Ctrl+Shift+A · #rxc-admin<br>
+        Credentials: Stored securely in localStorage
+      </div>
+      <button class="adm-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STATE ══
+var selPatient='General Adult',selLang='English',drugCount=2;
+var lastResult=null,adminIn=false,taps=0,tapTmr=null;
+var studyIdx=0,studyCards=[];
+var ADM_U='divyanshu',ADM_P='rxcounsel@2025';
+var ACCESS_CODE_KEY='rxc_access_code',LIMIT_KEY='rxc_daily_limit';
+var DEFAULT_LIMIT=75;
+
+// ══ SPLASH ══
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    var sp=document.getElementById('splash');
+    if(sp){sp.classList.add('hide');setTimeout(function(){sp.style.display='none';},550);}
+  },1500);
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey&&e.shiftKey&&e.key==='A'){e.preventDefault();openAdmLogin();}
+  });
+  if(location.hash==='#rxc-admin')openAdmLogin();
+  updateConn();setInterval(updateConn,8000);updateFCBadge();
+  // Load admin settings
+  var srv=localStorage.getItem('rxc_srv')||'';
+  if(srv)document.getElementById('admSrv').value=srv;
+});
+
+function updateConn(){
+  var d=document.getElementById('onlineDot');
+  if(d)d.style.background=navigator.onLine?'#3d9950':'#c62828';
+}
+
+// ══ LOGO TAP → ADMIN ══
+function logoTap(){
+  taps++;
+  if(tapTmr)clearTimeout(tapTmr);
+  tapTmr=setTimeout(function(){taps=0;},1500);
+  if(taps>=5){taps=0;openAdmLogin();}
+}
+
+// ══ BACK BUTTON ══
+function goBack(){
+  hide('resultWrap');hide('errWrap');hide('loadWrap');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('.drug-inp').forEach(function(i){i.value='';});
+  document.querySelector('.drug-inp').focus();
+}
+window.addEventListener('popstate',function(){
+  if(document.getElementById('resultWrap').style.display!=='none'){
+    goBack();history.pushState(null,'',location.href);
+  }
+});
+
+// ══ FORM ══
+function addDrug(){
+  if(drugCount>=8){toast('Max 8 drugs');return;}
+  drugCount++;
+  var list=document.getElementById('drugList');
+  var row=document.createElement('div');
+  row.className='drug-row';
+  row.innerHTML='<div class="drug-num">'+drugCount+'</div>'+
+    '<input class="drug-inp" type="text" placeholder="Drug name and dose" />'+
+    '<button class="del-btn" onclick="removeDrug(this)">✕</button>';
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+function removeDrug(btn){
+  var rows=document.querySelectorAll('.drug-row');
+  if(rows.length<=1){toast('At least one drug required');return;}
+  btn.closest('.drug-row').remove();
+  document.querySelectorAll('.drug-row').forEach(function(r,i){r.querySelector('.drug-num').textContent=i+1;});
+  drugCount=document.querySelectorAll('.drug-row').length;
+}
+function getDrugs(){
+  var d=[];
+  document.querySelectorAll('.drug-inp').forEach(function(i){var v=i.value.trim();if(v)d.push(v);});
+  return d;
+}
+function pickPatient(el){document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});el.classList.add('on');selPatient=el.dataset.type;}
+function pickLang(el){document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.remove('on');});el.classList.add('on');selLang=el.dataset.lang;}
+
+// ══ ACCESS CODE SYSTEM ══
+function getAccessCode(){return localStorage.getItem(ACCESS_CODE_KEY)||'';}
+function getDailyLimit(){return parseInt(localStorage.getItem(LIMIT_KEY)||DEFAULT_LIMIT);}
+function getSrv(){return localStorage.getItem('rxc_srv')||'';}
+function getUserKey(){return localStorage.getItem('rxc_user_key')||'';}
+function getAccessMode(){return localStorage.getItem('rxc_access_mode')||''; } // 'code' or 'key'
+
+function switchAccTab(n){
+  document.getElementById('accTab1').classList.toggle('on',n===1);
+  document.getElementById('accTab2').classList.toggle('on',n===2);
+  document.getElementById('ownKeySec').classList.toggle('show',n===1);
+  document.getElementById('accCodeSec').classList.toggle('show',n===2);
+  if(n===2){document.getElementById('p1').focus();}
+}
+
+function openCodeModal(){
+  document.getElementById('codeOv').classList.add('open');
+  document.getElementById('codeErr').style.display='none';
+}
+function closeCodeModal(){document.getElementById('codeOv').classList.remove('open');}
+
+function saveOwnKey(){
+  var k=document.getElementById('keyInp').value.trim();
+  if(!k||!k.startsWith('gsk_')){toast('Key must start with gsk_');return;}
+  localStorage.setItem('rxc_user_key',k);
+  localStorage.setItem('rxc_access_mode','key');
+  closeCodeModal();
+  toast('✅ Key saved! Starting...');
+  generate();
+}
+
+// PIN INPUT
+function pinMove(el,nextId){
+  var v=el.value.toString();
+  if(v.length>1)el.value=v[v.length-1];
+  if(el.value&&nextId)document.getElementById(nextId).focus();
+}
+function pinBack(e,el,prevId,nextId){
+  if(e.key==='Backspace'&&!el.value&&prevId)document.getElementById(prevId).focus();
+}
+
+function verifyCode(){
+  var code=document.getElementById('p1').value+
+           document.getElementById('p2').value+
+           document.getElementById('p3').value+
+           document.getElementById('p4').value;
+  if(code.length!==4){toast('Enter all 4 digits');return;}
+  var stored=getAccessCode();
+  if(!stored){toast('No code set. Contact Divyanshu.');return;}
+  if(code===stored){
+    localStorage.setItem('rxc_access_mode','code');
+    closeCodeModal();
+    toast('✅ Access granted!');
+    generate();
+  } else {
+    document.getElementById('codeErr').style.display='block';
+    document.getElementById('p1').value='';
+    document.getElementById('p2').value='';
+    document.getElementById('p3').value='';
+    document.getElementById('p4').value='';
+    document.getElementById('p1').focus();
+  }
+}
+
+// Check daily limit for code users
+function checkCodeLimit(){
+  var today=new Date().toDateString();
+  var key='rxc_code_usage_'+today;
+  var used=parseInt(localStorage.getItem(key)||0);
+  var limit=getDailyLimit();
+  return {used:used,limit:limit,ok:used<limit};
+}
+function incrementCodeUsage(){
+  var today=new Date().toDateString();
+  var key='rxc_code_usage_'+today;
+  var used=parseInt(localStorage.getItem(key)||0);
+  localStorage.setItem(key,used+1);
+}
+
+// ══ GENERATE ══
+async function generate(){
+  var drugs=getDrugs();
+  if(!drugs.length){toast('Enter at least one drug name');return;}
+
+  var srv=getSrv();
+  var userKey=getUserKey();
+  var mode=getAccessMode();
+
+  // Check if we have access
+  if(!srv&&!userKey){openCodeModal();return;}
+
+  // Check daily limit for code users
+  if(mode==='code'||(!userKey&&srv)){
+    var lim=checkCodeLimit();
+    if(!lim.ok){
+      toast('Daily limit reached ('+lim.limit+'/day). Try tomorrow!');
+      return;
+    }
+  }
+
+  // Push history state for back button
+  history.pushState(null,'',location.href);
+
+  hide('resultWrap');hide('errWrap');show('loadWrap');
+  document.getElementById('genBtn').disabled=true;
+  ['ls1','ls2','ls3'].forEach(function(s){document.getElementById(s).className='lstep';});
+  var si=animSteps();
+
+  try{
+    var data=await callCounsel(drugs,selPatient,selLang,srv,userKey);
+    clearInterval(si);
+    lastResult=data;
+    renderResult(data,drugs);
+    trackUsage(selLang,selPatient,drugs,mode);
+    if(mode==='code')incrementCodeUsage();
+  }catch(err){
+    clearInterval(si);
+    hide('loadWrap');show('errWrap');
+    document.getElementById('errMsg').textContent=err.message;
+  }
+  document.getElementById('genBtn').disabled=false;
+}
+
+async function callCounsel(drugs,patient,lang,srv,apiKey){
+  if(srv){
+    var r=await fetch(srv.replace(/\/$/,'')+'/counsel',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({drugs:drugs,patient:patient,lang:lang,user_id:'u'+Date.now()%9999})
+    });
+    var d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Server error');
+    return d.data;
+  }
+  var langNote=lang==='Hindi'?'Write entirely in simple Hindi.':lang==='Hinglish'?'Write in Hinglish (Hindi+English mix).':'Write in simple English.';
+  var prompt='You are an expert pharmacist in India. Patient: '+patient+'. Language: '+lang+'. '+langNote+
+    '\n\nDrugs: '+drugs.join(', ')+
+    '\n\nReturn ONLY valid JSON:\n{"drugs":[{"name":"","class":"","schedule":"","purpose":"","how_to_take":"","timing":"","duration":"","missed_dose":"","side_effects":"","warnings":"","food_interaction":"","storage":""}],"interactions":"","special_precaution":"","script":""}';
+  var r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+    body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2000,temperature:0.3,
+      messages:[{role:'system',content:'Expert Indian pharmacist. Return ONLY valid JSON, no markdown.'},
+                {role:'user',content:prompt}]})
+  });
+  if(!r.ok){if(r.status===401)localStorage.removeItem('rxc_user_key');throw new Error(r.status===401?'Invalid API key. Please update.':'API error '+r.status);}
+  var d=await r.json();
+  var text=d.choices[0].message.content.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+  var m=text.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('Could not parse response. Try again.');
+  return JSON.parse(m[0]);
+}
+
+function animSteps(){
+  var steps=['ls1','ls2','ls3'],texts=['Analyzing prescription...','Checking drug interactions...','Writing counseling script...'],i=0;
+  var iv=setInterval(function(){
+    if(i>0)document.getElementById(steps[i-1]).className='lstep done';
+    if(i<steps.length){document.getElementById(steps[i]).className='lstep act';document.getElementById('loadSub').textContent=texts[i];i++;}
+    else clearInterval(iv);
+  },1100);
+  return iv;
+}
+
+// ══ RENDER ══
+function renderResult(data,drugNames){
+  hide('loadWrap');
+  document.getElementById('resTitle').textContent='Counseling Guide — '+selPatient;
+  var tags=document.getElementById('resTags');
+  tags.innerHTML='<span class="res-tag">'+(drugNames.length)+' drug'+(drugNames.length>1?'s':'')+'</span>'+
+    '<span class="res-tag">'+selLang+'</span><span class="res-tag">'+selPatient+'</span>';
+  var cards=document.getElementById('drugCards');
+  cards.innerHTML='';
+  if(data.interactions&&!/none/i.test(data.interactions)){
+    var wb=document.createElement('div');wb.className='warn-box amber';
+    wb.innerHTML='<div class="warn-ic">⚡</div><div class="warn-tx" style="color:var(--amber);"><strong>Drug Interaction Alert</strong>'+esc(data.interactions)+'</div>';
+    cards.appendChild(wb);
+  }
+  if(data.special_precaution&&data.special_precaution.trim()){
+    var sp=document.createElement('div');sp.className='warn-box blue';
+    sp.innerHTML='<div class="warn-ic">🩺</div><div class="warn-tx" style="color:var(--blue);"><strong>Special Precaution for '+esc(selPatient)+'</strong>'+esc(data.special_precaution)+'</div>';
+    cards.appendChild(sp);
+  }
+  (data.drugs||[]).forEach(function(drug){
+    var card=document.createElement('div');card.className='dcc';
+    var badge=/otc/i.test(drug.schedule||'')?'<span class="dcc-badge badge-otc">OTC</span>':'<span class="dcc-badge badge-rx">Rx</span>';
+    var rows=[
+      {ic:'✅',cl:'ic-g',lb:'Purpose',vl:drug.purpose},
+      {ic:'💊',cl:'ic-b',lb:'How to Take',vl:drug.how_to_take},
+      {ic:'🕐',cl:'ic-a',lb:'Best Timing',vl:drug.timing},
+      {ic:'📅',cl:'ic-p',lb:'Duration',vl:drug.duration},
+      {ic:'⚠️',cl:'ic-r',lb:'Side Effects',vl:drug.side_effects},
+      {ic:'🚫',cl:'ic-r',lb:'Warning',vl:drug.warnings},
+      {ic:'🍽️',cl:'ic-a',lb:'Food / Drink',vl:drug.food_interaction},
+      {ic:'❓',cl:'ic-b',lb:'Missed Dose',vl:drug.missed_dose},
+      {ic:'📦',cl:'ic-g',lb:'Storage',vl:drug.storage},
+    ].filter(function(r){return r.vl&&r.vl.trim()&&r.vl!=='N/A';});
+    card.innerHTML='<div class="dcc-head"><div><div class="dcc-name">'+esc(drug.name)+'</div><div class="dcc-cls">'+(drug.class||'')+((drug.schedule)?' · '+drug.schedule:'')+'</div></div>'+badge+'</div>'+
+      '<div class="dcc-body">'+rows.map(function(r){
+        return '<div class="c-row"><div class="c-ic '+r.cl+'">'+r.ic+'</div><div><div class="c-lbl">'+r.lb+'</div><div class="c-val">'+esc(r.vl)+'</div></div></div>';
+      }).join('')+'</div>';
+    cards.appendChild(card);
+  });
+  document.getElementById('scriptBox').textContent=data.script||'';
+  updateFCBadge();
+  show('resultWrap');
+  document.getElementById('resultWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ══ COPY / SHARE / PRINT ══
+function doPrint(){window.print();}
+function buildCopyText(){
+  var text=document.getElementById('resTitle').textContent+'\n'+'='.repeat(46)+'\n\n';
+  document.querySelectorAll('.dcc').forEach(function(card){
+    var n=card.querySelector('.dcc-name');if(n)text+=n.textContent+'\n'+'-'.repeat(26)+'\n';
+    card.querySelectorAll('.c-row').forEach(function(row){
+      var lb=row.querySelector('.c-lbl'),vl=row.querySelector('.c-val');
+      if(lb&&vl)text+=lb.textContent+': '+vl.textContent+'\n';
+    });
+    text+='\n';
+  });
+  text+='COUNSELING SCRIPT:\n'+(document.getElementById('scriptBox').textContent||'')+'\n\n';
+  text+='⚠️ Educational only. Not medical advice. AI may make mistakes.\nRxCounsel — Developed by Divyanshu';
+  return text;
+}
+function doCopy(){
+  var text=buildCopyText();
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){toast('✅ Copied!');}).catch(function(){fallbackCopy(text);});
+  }else{fallbackCopy(text);}
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{var ok=document.execCommand('copy');toast(ok?'✅ Copied!':'Copy failed');}catch(e){toast('Copy not supported');}
+  document.body.removeChild(ta);
+}
+function doShare(){
+  var drugs=[];
+  document.querySelectorAll('.dcc-name').forEach(function(el){drugs.push(el.textContent);});
+  var title=document.getElementById('resTitle').textContent;
+  var shareText='💊 '+title+'\nDrugs: '+drugs.join(', ')+'\n\nRxCounsel — Free Prescription Counseling\n⚠️ Educational use only.\n\nTry free: rxcounseld77.netlify.app';
+  if(navigator.share){
+    navigator.share({title:'RxCounsel: '+title,text:shareText}).catch(function(e){if(e.name!=='AbortError')fallbackCopy(shareText);});
+  }else{fallbackCopy(shareText);toast('✅ Share text copied!');}
+}
+
+// ══ FEATURES ══
+async function doPrescriptionLogic(){
+  if(!lastResult){toast('Generate a card first!');return;}
+  var drugs=lastResult.drugs.map(function(d){return d.name;}).join(', ');
+  openFeat('💊 Why This Drug? — Prescription Logic');
+  var prompt='You are a pharmacy professor explaining prescription logic to B.Pharm students.\n\nPrescription drugs: '+drugs+'\nPatient: '+selPatient+'\n\nFor each drug explain:\n1. WHY it was prescribed (clinical reasoning)\n2. How it fits with other drugs\n3. What specific problem it solves\n\nExample:\nMETFORMIN: First-line T2DM drug. Controls blood sugar via AMPK activation.\nATORVASTATIN: Diabetic patients have high CV risk. Prevents heart attack/stroke.\nPAN-D: Protects stomach from drug-induced irritation. Pantoprazole reduces acid.\n\nBe educational and academic. Use simple language.';
+  await runFeat(prompt,'Expert pharmacy professor. Explain clinical reasoning clearly.');
+}
+
+async function doInteractionLearn(){
+  if(!lastResult){toast('Generate a card first!');return;}
+  var drugs=lastResult.drugs.map(function(d){return d.name;}).join(', ');
+  openFeat('⚡ Drug Interaction Science — '+drugs);
+  var prompt='You are a pharmacology professor.\n\nDrugs: '+drugs+'\n\nFor each possible interaction:\n1. Drug A + Drug B interaction\n2. Mechanism (pharmacokinetic/pharmacodynamic)\n3. Clinical significance (mild/moderate/severe)\n4. What pharmacist/student should know\n5. How to manage\n\nIf no major interactions: explain why drugs are safe together.\nUse proper pharmacology terminology for B.Pharm/D.Pharm students.';
+  await runFeat(prompt,'Expert pharmacology professor. Explain scientifically and clearly.');
+}
+
+async function doHindiScript(){
+  if(!lastResult){toast('Generate a card first!');return;}
+  var drugs=lastResult.drugs.map(function(d){return d.name;}).join(', ');
+  openFeat('🇮🇳 Hindi Counseling Script — '+drugs);
+  var prompt='Write complete patient counseling script in simple Hindi for:\nDrugs: '+drugs+'\nPatient: '+selPatient+'\n\nScript should be what pharmacist says when giving medicine.\nStart with greeting. Cover: purpose, how to take, timing, food restrictions, side effects, when to call doctor.\nSimple everyday Hindi. Warm and professional.';
+  await runFeat(prompt,'Expert Indian pharmacist who counsels patients in fluent Hindi.');
+}
+
+function openFeat(title){
+  document.getElementById('featTitle').textContent=title;
+  document.getElementById('featBody').innerHTML='<div class="feat-loading"><div class="feat-spin"></div>Generating content...</div>';
+  document.getElementById('featOv').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+async function runFeat(prompt,sysMsg){
+  var srv=getSrv(),apiKey=getUserKey();
+  if(!srv&&!apiKey){closeFeat();openCodeModal();return;}
+  try{
+    var text;
+    if(srv){
+      var r=await fetch(srv.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt,mode:'ai',user_id:'u1',plan:'user'})});
+      var d=await r.json();text=d.answer||d.error||'Error';
+    }else{
+      var r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:1200,temperature:0.4,messages:[{role:'system',content:sysMsg},{role:'user',content:prompt}]})});
+      if(!r.ok)throw new Error('API error '+r.status);
+      var d=await r.json();text=d.choices[0].message.content;
+    }
+    document.getElementById('featBody').innerHTML='<div class="feat-content" id="featContent">'+escHtml(text)+'</div>';
+  }catch(e){document.getElementById('featBody').innerHTML='<div class="feat-content" style="color:var(--red);">Error: '+esc(e.message)+'</div>';}
+}
+function closeFeat(){document.getElementById('featOv').classList.remove('open');document.body.style.overflow='';}
+function copyFeat(){var el=document.getElementById('featContent');if(el)fallbackCopy(el.textContent);else toast('Nothing to copy yet');}
+
+// ══ FLASHCARDS ══
+var FC_KEY='rxc_flashcards';
+function saveCard(){
+  if(!lastResult||!lastResult.drugs||!lastResult.drugs.length){toast('Generate a card first!');return;}
+  var cards=loadFC(),saved=0;
+  lastResult.drugs.forEach(function(drug){
+    var exists=cards.some(function(c){return c.name===drug.name&&c.patient===selPatient;});
+    if(!exists){
+      cards.push({id:Date.now()+Math.random(),name:drug.name,cls:drug.class||'',patient:selPatient,
+        purpose:drug.purpose||'',how:drug.how_to_take||'',timing:drug.timing||'',
+        side:drug.side_effects||'',warning:drug.warnings||'',food:drug.food_interaction||'',
+        date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})});
+      saved++;
+    }
+  });
+  saveFC(cards);updateFCBadge();
+  toast(saved>0?'✅ '+saved+' card'+(saved>1?'s':'')+' saved!':'Already saved!');
+}
+function openFC(){document.getElementById('fcOv').classList.add('open');renderFCGrid();document.body.style.overflow='hidden';}
+function closeFC(){document.getElementById('fcOv').classList.remove('open');document.body.style.overflow='';exitStudy();}
+function renderFCGrid(){
+  var cards=loadFC();
+  var grid=document.getElementById('fcGrid'),empty=document.getElementById('fcEmpty');
+  document.getElementById('fcTotal').textContent=cards.length;updateFCBadge();
+  if(!cards.length){empty.style.display='block';grid.innerHTML='';grid.style.display='none';return;}
+  empty.style.display='none';grid.style.display='grid';grid.innerHTML='';
+  cards.forEach(function(card,idx){
+    var wrap=document.createElement('div');wrap.className='fc-wrap';
+    wrap.innerHTML='<div class="fc-card" id="fcc_'+idx+'">'+
+      '<div class="fc-front"><div><div style="display:flex;align-items:flex-start;justify-content:space-between;"><div><div class="fc-fname">'+esc(card.name)+'</div><div class="fc-fcls">'+esc(card.cls)+'</div></div><span class="fc-ftag">'+esc(card.patient)+'</span></div></div>'+
+      '<div class="fc-fbottom"><div class="fc-hint">👆 Tap to flip</div><div style="display:flex;align-items:center;gap:4px;"><span style="font-size:9px;color:var(--text4);">'+esc(card.date||'')+'</span><button class="fc-del" onclick="delFC('+idx+',event)">🗑</button></div></div></div>'+
+      '<div class="fc-back"><div class="fc-bk-title">'+esc(card.name)+'</div>'+buildBkHTML(card)+'</div></div>';
+    wrap.querySelector('.fc-card').addEventListener('click',function(){this.classList.toggle('flip');});
+    grid.appendChild(wrap);
+  });
+}
+function buildBkHTML(card){
+  var items=[{lb:'Purpose',vl:card.purpose},{lb:'How to Take',vl:card.how},{lb:'Timing',vl:card.timing},{lb:'Side Effects',vl:card.side},{lb:'Warning',vl:card.warning},{lb:'Food',vl:card.food}].filter(function(i){return i.vl&&i.vl.trim();});
+  return items.map(function(i){return '<div class="fc-bk-item"><div class="fc-bk-lbl">'+esc(i.lb)+'</div><div class="fc-bk-val">'+esc(i.vl)+'</div></div>';}).join('');
+}
+function delFC(idx,e){e.stopPropagation();var cards=loadFC();cards.splice(idx,1);saveFC(cards);renderFCGrid();toast('Card deleted');}
+function clearAllFC(){if(!confirm('Delete ALL flashcards?'))return;saveFC([]);renderFCGrid();toast('All cards cleared');}
+function updateFCBadge(){var b=document.getElementById('fcBadge');if(b)b.textContent=loadFC().length;}
+function startStudy(){
+  var cards=loadFC();if(!cards.length){toast('No cards to study!');return;}
+  studyCards=cards;studyIdx=0;
+  document.getElementById('fcGrid').style.display='none';document.getElementById('fcEmpty').style.display='none';
+  document.getElementById('fcToolbar').style.display='none';document.getElementById('fcSub').textContent='Study Mode';
+  document.getElementById('fcStudy').style.display='block';renderStudyCard();
+}
+function exitStudy(){
+  document.getElementById('fcStudy').style.display='none';document.getElementById('fcToolbar').style.display='flex';
+  document.getElementById('fcSub').textContent='Tap any card to flip';renderFCGrid();
+}
+function renderStudyCard(){
+  var card=studyCards[studyIdx],total=studyCards.length;
+  document.getElementById('sProg').textContent='Card '+(studyIdx+1)+' of '+total;
+  document.getElementById('sFill').style.width=((studyIdx+1)/total*100)+'%';
+  document.getElementById('sName').textContent=card.name;
+  document.getElementById('sCls').textContent=(card.cls||'')+(card.patient?' · '+card.patient:'');
+  document.getElementById('sBkContent').innerHTML=buildBkHTML(card);
+  document.getElementById('sCard').classList.remove('flip');
+}
+function flipStudy(){document.getElementById('sCard').classList.toggle('flip');}
+function nextCard(){if(studyIdx<studyCards.length-1){studyIdx++;renderStudyCard();}else toast('🎉 All cards reviewed!');}
+function prevCard(){if(studyIdx>0){studyIdx--;renderStudyCard();}}
+document.addEventListener('DOMContentLoaded',function(){var sc=document.getElementById('sCard');if(sc)sc.addEventListener('click',flipStudy);});
+function loadFC(){try{return JSON.parse(localStorage.getItem(FC_KEY)||'[]');}catch(e){return[];}}
+function saveFC(a){localStorage.setItem(FC_KEY,JSON.stringify(a));}
+
+// ══ USAGE TRACKING ══
+function trackUsage(lang,patient,drugs,mode){
+  var today=new Date().toDateString();
+  var s=JSON.parse(localStorage.getItem('rxc_stats')||'{"total":0,"today":0,"date":"","langs":{},"patients":{},"code":0,"own":0,"drugs":[],"recent":[]}');
+  s.total=(s.total||0)+1;
+  if(s.date!==today){s.today=0;s.date=today;}
+  s.today=(s.today||0)+1;
+  s.langs=s.langs||{};s.langs[lang]=(s.langs[lang]||0)+1;
+  s.patients=s.patients||{};s.patients[patient]=(s.patients[patient]||0)+1;
+  if(mode==='code')s.code=(s.code||0)+1;else s.own=(s.own||0)+1;
+  // Track drug names
+  s.drugs=s.drugs||{};
+  drugs.forEach(function(drug){
+    var name=drug.split(' ')[0]; // first word = drug name
+    s.drugs[name]=(s.drugs[name]||0)+1;
+  });
+  // Recent searches
+  s.recent=s.recent||[];
+  s.recent.unshift({drugs:drugs.join(', '),time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  if(s.recent.length>10)s.recent=s.recent.slice(0,10);
+  localStorage.setItem('rxc_stats',JSON.stringify(s));
+}
+
+// ══ ADMIN ══
+// ── Dynamic credentials (stored in localStorage, fallback to hardcoded) ──
+function getAdmUser(){ return localStorage.getItem('rxc_adm_user') || ADM_U; }
+function getAdmPass(){ return localStorage.getItem('rxc_adm_pass') || ADM_P; }
+function getSecCode(){ return localStorage.getItem('rxc_sec_code') || ''; }
+
+function openAdmLogin(){document.getElementById('admLoginOv').classList.add('open');setTimeout(function(){document.getElementById('admU').focus();},100);}
+function closeAdmLogin(){document.getElementById('admLoginOv').classList.remove('open');document.getElementById('loginErr').style.display='none';}
+function doLogin(){
+  var u=document.getElementById('admU').value.trim(),p=document.getElementById('admP').value.trim();
+  if(u===getAdmUser()&&p===getAdmPass()){adminIn=true;closeAdmLogin();openAdmPanel();}
+  else document.getElementById('loginErr').style.display='block';
+}
+function openAdmPanel(){
+  if(!adminIn){openAdmLogin();return;}
+  var srv=localStorage.getItem('rxc_srv')||'';
+  document.getElementById('admSrv').value=srv;
+  loadAdminStats();
+  var code=getAccessCode();
+  document.getElementById('currentCodeDisplay').textContent=code||'Not set';
+  document.getElementById('currentLimitDisplay').textContent=getDailyLimit();
+  document.getElementById('limitInp').value=getDailyLimit();
+  document.getElementById('admPanelOv').classList.add('open');
+}
+function closeAdmPanel(){document.getElementById('admPanelOv').classList.remove('open');}
+function doLogout(){adminIn=false;closeAdmPanel();toast('Logged out');}
+
+// ── Credentials tab ──
+function loadCredentialsTab(){
+  var secCode=getSecCode();
+  document.getElementById('secCodeStatus').textContent = secCode ? 'Set ✅' : 'Not set ⚠️';
+  document.getElementById('currentUsernameDisplay').textContent = getAdmUser();
+}
+
+function saveSecCode(){
+  var code=document.getElementById('secCodeInp').value.trim();
+  if(!code||code.length!==4||isNaN(code)){toast('Enter exactly 4 digits');return;}
+  localStorage.setItem('rxc_sec_code',code);
+  document.getElementById('secCodeStatus').textContent='Set ✅';
+  document.getElementById('secCodeInp').value='';
+  toast('✅ Security passcode saved!');
+}
+
+function changeUsername(){
+  var newUser=document.getElementById('newUsernameInp').value.trim();
+  var secCode=document.getElementById('secCode4Username').value.trim();
+  var stored=getSecCode();
+
+  if(!newUser){toast('Enter new username');return;}
+  if(newUser.length<4){toast('Username must be at least 4 characters');return;}
+  if(!stored){toast('Set a security passcode first');return;}
+  if(secCode!==stored){
+    toast('❌ Wrong security passcode');
+    document.getElementById('secCode4Username').value='';
+    return;
+  }
+
+  localStorage.setItem('rxc_adm_user',newUser);
+  document.getElementById('currentUsernameDisplay').textContent=newUser;
+  document.getElementById('newUsernameInp').value='';
+  document.getElementById('secCode4Username').value='';
+  toast('✅ Username changed to: '+newUser);
+}
+
+function changePassword(){
+  var newPass=document.getElementById('newPassInp').value.trim();
+  var confirmPass=document.getElementById('confirmPassInp').value.trim();
+  var secCode=document.getElementById('secCode4Pass').value.trim();
+  var stored=getSecCode();
+
+  if(!newPass){toast('Enter new password');return;}
+  if(newPass.length<6){toast('Password must be at least 6 characters');return;}
+  if(newPass!==confirmPass){toast('Passwords do not match');return;}
+  if(!stored){toast('Set a security passcode first');return;}
+  if(secCode!==stored){
+    toast('❌ Wrong security passcode');
+    document.getElementById('secCode4Pass').value='';
+    return;
+  }
+
+  localStorage.setItem('rxc_adm_pass',newPass);
+  document.getElementById('newPassInp').value='';
+  document.getElementById('confirmPassInp').value='';
+  document.getElementById('secCode4Pass').value='';
+  toast('✅ Password changed successfully!');
+}
+function admTab(n){
+  [1,2,3,4,5,6].forEach(function(i){
+    document.getElementById('ac'+i).style.display=i===n?'block':'none';
+    document.getElementById('at'+i).classList.toggle('on',i===n);
+  });
+  if(n===1||n===2)loadAdminStats();
+  if(n===5)loadCredentialsTab();
+}
+
+function loadAdminStats(){
+  var s=JSON.parse(localStorage.getItem('rxc_stats')||'{"total":0,"today":0,"langs":{},"patients":{},"code":0,"own":0,"drugs":{},"recent":[]}');
+  document.getElementById('stTotal').textContent=s.total||0;
+  document.getElementById('stToday').textContent=s.today||0;
+  document.getElementById('stCode').textContent=s.code||0;
+  document.getElementById('stOwn').textContent=s.own||0;
+
+  // Language stats
+  var langs=s.langs||{},lHtml='';
+  Object.keys(langs).sort(function(a,b){return langs[b]-langs[a];}).forEach(function(k){
+    lHtml+='<div class="ab-item"><span>'+k+'</span><span class="ab-count">'+langs[k]+'</span></div>';
+  });
+  document.getElementById('langStats').innerHTML=lHtml||'<div class="da-empty">No data</div>';
+
+  // Patient stats
+  var pats=s.patients||{},pHtml='';
+  Object.keys(pats).sort(function(a,b){return pats[b]-pats[a];}).forEach(function(k){
+    pHtml+='<div class="ab-item"><span>'+k.split(' ')[0]+'</span><span class="ab-count">'+pats[k]+'</span></div>';
+  });
+  document.getElementById('patStats').innerHTML=pHtml||'<div class="da-empty">No data</div>';
+
+  // Drug stats (most searched)
+  var drugs=s.drugs||{};
+  var sortedDrugs=Object.keys(drugs).sort(function(a,b){return drugs[b]-drugs[a];}).slice(0,10);
+  var maxDrug=sortedDrugs.length?drugs[sortedDrugs[0]]:1;
+  var dHtml=sortedDrugs.map(function(d,i){
+    var pct=Math.round(drugs[d]/maxDrug*100);
+    return '<div class="da-item"><div class="da-rank">'+(i+1)+'</div><div class="da-drug">'+esc(d)+'</div>'+
+      '<div class="da-bar-wrap"><div class="da-bar" style="width:'+pct+'%"></div></div>'+
+      '<div class="da-count">'+drugs[d]+'</div></div>';
+  }).join('');
+  document.getElementById('drugStatsList').innerHTML=dHtml||'<div class="da-empty">No searches yet</div>';
+
+  // Recent searches
+  var recent=s.recent||[];
+  var rHtml=recent.map(function(r){
+    return '<div class="da-item"><div class="da-drug" style="font-weight:400;">'+esc(r.drugs)+'</div><div class="da-count">'+r.time+'</div></div>';
+  }).join('');
+  document.getElementById('recentDrugsList').innerHTML=rHtml||'<div class="da-empty">No recent searches</div>';
+}
+
+function resetStats(){if(!confirm('Reset all statistics?'))return;localStorage.removeItem('rxc_stats');loadAdminStats();toast('Stats reset');}
+
+// Access code management
+function saveAccessCode(){
+  var code=document.getElementById('newCodeInp').value.trim();
+  if(!code||code.length!==4||isNaN(code)){toast('Enter exactly 4 digits');return;}
+  localStorage.setItem(ACCESS_CODE_KEY,code);
+  document.getElementById('currentCodeDisplay').textContent=code;
+  toast('✅ Access code set: '+code);
+}
+function genRandomCode(){
+  var code=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById('newCodeInp').value=code;
+  toast('Random code generated: '+code);
+}
+function saveLimit(){
+  var limit=parseInt(document.getElementById('limitInp').value||DEFAULT_LIMIT);
+  if(limit<1||limit>1000){toast('Limit must be 1-1000');return;}
+  localStorage.setItem(LIMIT_KEY,limit);
+  document.getElementById('currentLimitDisplay').textContent=limit;
+  toast('✅ Daily limit set: '+limit+' cards/user/day');
+}
+
+// Server URL
+function saveSrv(){
+  var url=document.getElementById('admSrv').value.trim();
+  if(url&&!url.startsWith('http')){toast('URL must start with https://');return;}
+  if(url)localStorage.setItem('rxc_srv',url.replace(/\/$/,''));
+  else localStorage.removeItem('rxc_srv');
+  toast('✅ Server URL saved!');
+}
+async function testSrv(){
+  var url=document.getElementById('admSrv').value.trim();
+  if(!url){toast('Enter server URL first');return;}
+  var s=document.getElementById('connStatus');
+  s.style.display='block';s.style.background='#fff8f0';s.style.color='var(--amber)';s.textContent='⏳ Testing connection...';
+  try{
+    var r=await fetch(url.replace(/\/$/,'')+'/',{method:'GET'});
+    if(r.ok){s.style.background='var(--g5)';s.style.color='var(--g2)';s.textContent='✅ Connected! Server is running.';}
+    else throw new Error('Status '+r.status);
+  }catch(e){s.style.background='var(--red-bg)';s.style.color='var(--red)';s.textContent='❌ Cannot connect. Check URL.';}
+}
+
+// ══ UTILS ══
+function show(id){document.getElementById(id).style.display='block';}
+function hide(id){document.getElementById(id).style.display='none';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escHtml(s){return esc(s).replace(/\n/g,'<br>');}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+</script>
+</body>
+</html>
